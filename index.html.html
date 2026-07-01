@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>ストコン販促調査票</title>
+<style>
+  :root{
+    --navy:#16324F;--navy-deep:#0E2038;--teal:#2E86AB;--bg:#F4F6F8;--card:#FFFFFF;--line:#E1E6EB;
+    --ink:#1C2733;--sub:#5B6B7A;--s5:#1E7A46;--s4:#5CA85B;--s3:#D9A62E;--s2:#E0792A;--s1:#C63B3B;--s0:#B7C1CA;
+    --u-yes:#1E7A46;--u-no:#8A98A6;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding-bottom:110px;}
+  .topbar{background:linear-gradient(135deg,var(--navy),var(--navy-deep));color:#fff;padding:14px 16px 12px;
+    position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15);}
+  .topbar h1{margin:0;font-size:16px;font-weight:700;}
+  .topbar .sub{margin-top:2px;font-size:11px;color:#B9D3E8;}
+  .save-state{font-size:10.5px;color:#9FD6B8;margin-top:6px;min-height:14px;}
+  .config-warning{background:#FFF3CD;color:#7A5B00;font-size:11px;padding:8px 12px;margin:10px 12px 0;
+    border-radius:8px;border:1px solid #F0D98C;display:none;}
+  .rubric{margin:12px 12px 0;background:var(--card);border-radius:12px;border:1px solid var(--line);overflow:hidden;}
+  .rubric-head{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:#EAF1F6;
+    cursor:pointer;user-select:none;}
+  .rubric-head span.t{font-size:13px;font-weight:700;color:var(--navy);}
+  .rubric-head .chev{transition:transform .2s;color:var(--navy);font-size:12px;}
+  .rubric-head.open .chev{transform:rotate(180deg);}
+  .rubric-body{padding:12px 14px 14px;font-size:12.5px;line-height:1.55;display:none;}
+  .rubric-body.open{display:block;}
+  .rubric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+  .rubric-item{background:#F7FAFC;border:1px solid var(--line);border-radius:8px;padding:8px 9px;}
+  .rubric-item b{display:block;color:var(--navy);font-size:12px;margin-bottom:2px;}
+  .rubric-item span{color:var(--sub);font-size:11.5px;}
+  .rubric-scale{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--sub);}
+  .rubric-scale b{color:var(--ink);}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle;}
+  .meta{margin:12px 12px 0;background:var(--card);border-radius:12px;border:1px solid var(--line);padding:12px 14px;}
+  .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;}
+  .field label{display:block;font-size:10.5px;color:var(--sub);margin-bottom:3px;font-weight:600;}
+  .field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 9px;
+    font-size:13px;font-family:inherit;background:#FCFDFE;color:var(--ink);}
+  .field input:focus,.field textarea:focus{outline:2px solid var(--teal);outline-offset:1px;}
+  .section{margin:14px 12px 0;background:var(--card);border-radius:12px;border:1px solid var(--line);overflow:hidden;}
+  .section-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--navy);
+    color:#fff;cursor:pointer;user-select:none;}
+  .section-head .name{font-size:13.5px;font-weight:700;}
+  .section-head .count{font-size:11px;color:#BFD6E8;margin-top:1px;}
+  .section-head .chev{transition:transform .2s;font-size:12px;}
+  .section-head.open .chev{transform:rotate(180deg);}
+  .section-body{display:none;padding:10px;}
+  .section-body.open{display:block;}
+  .item{background:#FBFCFD;border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:8px;}
+  .item:last-child{margin-bottom:0;}
+  .item-name{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:8px;}
+  .item-controls{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+  .umu-btn{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1.5px solid var(--u-no);background:#fff;
+    color:var(--u-no);font-size:12px;font-weight:700;min-width:56px;text-align:center;}
+  .umu-btn.yes{background:var(--u-yes);border-color:var(--u-yes);color:#fff;}
+  .umu-btn.no{background:#EEF1F3;border-color:#C9D2D9;color:var(--u-no);}
+  .score-btn{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:none;background:var(--s0);color:#fff;
+    font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.12);}
+  .score-btn[data-score="5"]{background:var(--s5);}
+  .score-btn[data-score="4"]{background:var(--s4);}
+  .score-btn[data-score="3"]{background:var(--s3);color:#4A3800;}
+  .score-btn[data-score="2"]{background:var(--s2);}
+  .score-btn[data-score="1"]{background:var(--s1);}
+  .score-label{font-size:10.5px;color:var(--sub);flex:1;}
+  .item-row2{display:grid;grid-template-columns:70px 1fr;gap:8px;margin-bottom:8px;}
+  .item-row2 input,.item-row2 textarea{width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 8px;
+    font-size:12.5px;font-family:inherit;background:#fff;}
+  .item-row2 textarea{resize:vertical;min-height:34px;}
+  .photo-row{display:flex;align-items:center;gap:10px;}
+  .photo-btn{flex:0 0 auto;background:#EAF1F6;color:var(--navy);border:1px dashed var(--teal);border-radius:8px;
+    padding:8px 10px;font-size:11.5px;font-weight:700;}
+  .photo-thumb-wrap{position:relative;width:52px;height:52px;flex:0 0 auto;}
+  .photo-thumb{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:none;}
+  .photo-remove{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#C63B3B;
+    color:#fff;border:none;font-size:11px;line-height:18px;text-align:center;padding:0;display:none;}
+  .footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;max-width:640px;margin:0 auto;
+    box-shadow:0 -2px 8px rgba(0,0,0,.06);flex-wrap:wrap;}
+  .footer button{flex:1;min-width:29%;padding:11px 6px;border-radius:10px;border:none;font-size:12px;font-weight:700;}
+  .btn-send{background:var(--teal);color:#fff;}
+  .btn-summary{background:var(--navy);color:#fff;}
+  .btn-reset{background:#EEF1F3;color:#8A2E2E;}
+  .modal-overlay{position:fixed;inset:0;background:rgba(10,20,30,.55);display:none;align-items:flex-end;
+    justify-content:center;z-index:50;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:#fff;width:100%;max-width:640px;border-radius:16px 16px 0 0;padding:16px;max-height:78vh;overflow:auto;}
+  .modal h3{margin:0 0 8px;font-size:14px;color:var(--navy);}
+  .modal textarea{width:100%;height:200px;font-size:11px;font-family:ui-monospace,monospace;border:1px solid var(--line);
+    border-radius:8px;padding:8px;background:#F7FAFC;}
+  .modal-actions{display:flex;gap:8px;margin-top:10px;}
+  .modal-actions button{flex:1;padding:10px;border-radius:8px;border:none;font-weight:700;font-size:12.5px;}
+  .modal-copy{background:var(--navy);color:#fff;}
+  .modal-close{background:#EEF1F3;color:var(--ink);}
+  .modal-status{font-size:11px;color:var(--s5);margin-top:6px;min-height:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>ストコン販促調査票</h1>
+    <div class="sub">タップで評価入力／写真添付／Googleスプレッドシートへ送信</div>
+    <div class="save-state" id="saveState"></div>
+  </div>
+
+  <div class="config-warning" id="configWarning">
+    ⚠ Googleスプレッドシートへの送信先（Apps ScriptのURL）が未設定です。この端末内には保存されますが、送信は行われません。設定方法は下部の説明をご覧ください。
+  </div>
+
+  <div class="rubric" id="rubricCard">
+    <div class="rubric-head open" id="rubricHead">
+      <span class="t">共通の判断基準（全項目共通）</span><span class="chev">▾</span>
+    </div>
+    <div class="rubric-body open" id="rubricBody">
+      <div class="rubric-grid">
+        <div class="rubric-item"><b>① 見つけやすい</b><span>遠くからでも目に入るか</span></div>
+        <div class="rubric-item"><b>② 分かりやすい</b><span>何を伝えたいか一瞬で理解できるか</span></div>
+        <div class="rubric-item"><b>③ 誘導できる</b><span>お客様が行ってみたくなるか</span></div>
+        <div class="rubric-item"><b>④ 統一感</b><span>他の販促物とデザイン・色・世界観が揃っているか</span></div>
+      </div>
+      <div class="rubric-scale">
+        <span><span class="dot" style="background:var(--s5)"></span><b>5</b>＝4つ全部満たす</span>
+        <span><span class="dot" style="background:var(--s3)"></span><b>3</b>＝半分程度満たす</span>
+        <span><span class="dot" style="background:var(--s1)"></span><b>1</b>＝ほとんど満たさない</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="meta">
+    <div class="meta-grid">
+      <div class="field"><label>調査日</label><input type="date" id="m_date"></div>
+      <div class="field"><label>時間帯</label><input type="text" id="m_time" placeholder="例）14:00〜"></div>
+      <div class="field"><label>店舗名</label><input type="text" id="m_store" placeholder="店舗名"></div>
+      <div class="field"><label>調査者</label><input type="text" id="m_surveyor" placeholder="氏名"></div>
+    </div>
+  </div>
+
+  <div id="sections"></div>
+</div>
+
+<div class="footer">
+  <button class="btn-send" id="btnSend">Sheetsへ送信</button>
+  <button class="btn-summary" id="btnSummary">サマリー/CSV</button>
+  <button class="btn-reset" id="btnReset">リセット</button>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">調査結果サマリー</h3>
+    <textarea id="summaryText" readonly></textarea>
+    <div class="modal-status" id="modalStatus"></div>
+    <div class="modal-actions">
+      <button class="modal-copy" id="btnCopy">テキストをコピー</button>
+      <button class="modal-copy" id="btnCsv" style="background:var(--teal);">CSVダウンロード</button>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-close" id="btnCloseModal">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 設定：Google Apps Script（Webアプリ）の実行URLをここに貼り付け
+// 設定方法はチャットの説明、または同梱の setup.md を参照してください
+// ============================================================
+const CONFIG = {
+  SCRIPT_URL: ""   // 例: "https://script.google.com/macros/s/xxxxx/exec"
+};
+
+const SECTIONS = [
+  ["① 店舗外観", ["袖看板・壁面看板","電飾看板・LED看板","のぼり・デジタルサイネージ","外観全体の統一感・世界観"]],
+  ["② 店舗入口", ["入口POP・ウェルカムボード","イベント案内看板・お知らせボード","自動ドア面ステッカー等の情報量"]],
+  ["③ 風除室・入口導線", ["ポスター・チラシスタンド","フロアマップ・誘導サイン","掲示物全体の優先順位"]],
+  ["④ 店内導線", ["天井吊り下げPOP","フロア誘導サイン・矢印","通路のぼり・什器配置"]],
+  ["⑤ 台周り", ["幕板・機種POP","プレート・座席札","フラッグ・タペストリー","チェアカバー・装飾"]],
+  ["⑥ 島装飾", ["島POP・コーナー看板","装飾パネル・ライティング演出","装飾量のバランス"]],
+  ["⑦ 出玉・実績訴求", ["差枚ボード・実績POP","ランキングボード・デジタル実績表示","実績演出全体の写真映え"]],
+  ["⑧ 新台・おすすめコーナー", ["新台紹介POP","スペックシート・タペストリー","コーナー全体の差別化"]],
+  ["⑨ カウンター・トイレ", ["会員案内POP・景品交換案内","LINE告知・ポスター","ミラー広告・仕掛け"]]
+];
+
+const STORAGE_KEY = "stocon_survey_v2";
+let state = null;
+let saveTimer = null;
+
+function freshState(){
+  const sections = SECTIONS.map(([title, items]) => ({
+    title,
+    items: items.map(name => ({ name, umu:null, score:null, photo:"", memo:"", photoData:null, sent:false }))
+  }));
+  return { meta:{date:"",time:"",store:"",surveyor:""}, sections };
+}
+
+function cycleUmu(v){ if(v===null) return "有"; return v==="有" ? "無" : "有"; }
+function cycleScore(v){ if(v===null) return 5; if(v<=1) return 5; return v-1; }
+
+function safeLocalStorage(){
+  try{ const k="__t__"; localStorage.setItem(k,"1"); localStorage.removeItem(k); return true; }
+  catch(e){ return false; }
+}
+const HAS_LS = safeLocalStorage();
+
+function loadState(){
+  if(!HAS_LS) return freshState();
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : freshState();
+  }catch(e){ return freshState(); }
+}
+
+function setSaveState(text){ document.getElementById("saveState").textContent = text; }
+
+function persist(){
+  clearTimeout(saveTimer);
+  setSaveState("保存中…");
+  saveTimer = setTimeout(() => {
+    if(!HAS_LS){ setSaveState("この端末では自動保存が使えません（ブラウザ設定をご確認ください）"); return; }
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setSaveState("端末に保存済み");
+    }catch(e){
+      setSaveState("保存に失敗しました（写真サイズが大きい可能性があります）");
+    }
+  }, 350);
+}
+
+// ---- image compression ----
+function compressImage(file, maxSize=900, quality=0.7){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if(w > h && w > maxSize){ h = Math.round(h*maxSize/w); w = maxSize; }
+        else if(h > maxSize){ w = Math.round(w*maxSize/h); h = maxSize; }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+const sectionsEl = document.getElementById("sections");
+
+function render(){
+  sectionsEl.innerHTML = "";
+  state.sections.forEach((sec, si) => {
+    const filled = sec.items.filter(it => it.score !== null).length;
+    const secEl = document.createElement("div");
+    secEl.className = "section";
+    secEl.innerHTML = `
+      <div class="section-head ${si===0?'open':''}" data-si="${si}">
+        <div><div class="name">${sec.title}</div><div class="count">${filled}/${sec.items.length} 件評価済み</div></div>
+        <span class="chev">▾</span>
+      </div>
+      <div class="section-body ${si===0?'open':''}" data-body="${si}"></div>`;
+    const body = secEl.querySelector(".section-body");
+    sec.items.forEach((it, ii) => {
+      const itemEl = document.createElement("div");
+      itemEl.className = "item";
+      const scoreShow = it.score === null ? "?" : it.score;
+      itemEl.innerHTML = `
+        <div class="item-name">${it.name}${it.sent ? ' <span style="color:#1E7A46;font-size:11px;">✓送信済</span>' : ''}</div>
+        <div class="item-controls">
+          <button class="umu-btn ${it.umu==='有'?'yes':it.umu==='無'?'no':''}" data-umu="${si}-${ii}">${it.umu ?? '設置?'}</button>
+          <button class="score-btn" data-score="${it.score ?? ''}" data-sc="${si}-${ii}">${scoreShow}</button>
+          <div class="score-label">タップで巡回<br>設置有無／評価5→1</div>
+        </div>
+        <div class="item-row2">
+          <input type="text" inputmode="numeric" placeholder="写真No" value="${it.photo}" data-photo="${si}-${ii}">
+          <textarea placeholder="気づいたこと・良かった理由をメモ" data-memo="${si}-${ii}">${it.memo}</textarea>
+        </div>
+        <div class="photo-row">
+          <label class="photo-btn">
+            📷 写真を撮る
+            <input type="file" accept="image/*" capture="environment" style="display:none" data-cam="${si}-${ii}">
+          </label>
+          <div class="photo-thumb-wrap">
+            <img class="photo-thumb" id="thumb-${si}-${ii}" style="${it.photoData ? 'display:block;' : ''}" src="${it.photoData || ''}">
+            <button class="photo-remove" id="rm-${si}-${ii}" style="${it.photoData ? 'display:block;' : ''}">×</button>
+          </div>
+        </div>`;
+      body.appendChild(itemEl);
+    });
+    sectionsEl.appendChild(secEl);
+  });
+  attachHandlers();
+}
+
+function attachHandlers(){
+  document.querySelectorAll(".section-head").forEach(h => {
+    h.onclick = () => {
+      const si = h.dataset.si;
+      h.classList.toggle("open");
+      document.querySelector(`.section-body[data-body="${si}"]`).classList.toggle("open");
+    };
+  });
+  document.querySelectorAll(".umu-btn").forEach(b => {
+    b.onclick = () => {
+      const [si, ii] = b.dataset.umu.split("-").map(Number);
+      const it = state.sections[si].items[ii];
+      it.umu = cycleUmu(it.umu); it.sent = false;
+      persist(); render();
+    };
+  });
+  document.querySelectorAll(".score-btn").forEach(b => {
+    b.onclick = () => {
+      const [si, ii] = b.dataset.sc.split("-").map(Number);
+      const it = state.sections[si].items[ii];
+      it.score = cycleScore(it.score); it.sent = false;
+      persist(); render();
+    };
+  });
+  document.querySelectorAll("[data-photo]").forEach(inp => {
+    inp.oninput = () => {
+      const [si, ii] = inp.dataset.photo.split("-").map(Number);
+      state.sections[si].items[ii].photo = inp.value;
+      persist();
+    };
+  });
+  document.querySelectorAll("[data-memo]").forEach(ta => {
+    ta.oninput = () => {
+      const [si, ii] = ta.dataset.memo.split("-").map(Number);
+      state.sections[si].items[ii].memo = ta.value;
+      persist();
+    };
+  });
+  document.querySelectorAll("[data-cam]").forEach(inp => {
+    inp.onchange = async (e) => {
+      const file = e.target.files[0];
+      if(!file) return;
+      const [si, ii] = inp.dataset.cam.split("-").map(Number);
+      try{
+        const dataUrl = await compressImage(file);
+        state.sections[si].items[ii].photoData = dataUrl;
+        state.sections[si].items[ii].sent = false;
+        persist();
+        const thumb = document.getElementById(`thumb-${si}-${ii}`);
+        thumb.src = dataUrl; thumb.style.display = "block";
+        document.getElementById(`rm-${si}-${ii}`).style.display = "block";
+      }catch(err){ alert("写真の読み込みに失敗しました"); }
+    };
+  });
+  document.querySelectorAll(".photo-remove").forEach(btn => {
+    btn.onclick = () => {
+      const [si, ii] = btn.id.replace("rm-","").split("-").map(Number);
+      state.sections[si].items[ii].photoData = null;
+      persist(); render();
+    };
+  });
+}
+
+["m_date","m_time","m_store","m_surveyor"].forEach(id => {
+  document.getElementById(id).oninput = (e) => {
+    state.meta[id.replace("m_","")] = e.target.value;
+    persist();
+  };
+});
+
+document.getElementById("rubricHead").onclick = () => {
+  document.getElementById("rubricHead").classList.toggle("open");
+  document.getElementById("rubricBody").classList.toggle("open");
+};
+
+// ---- summary / CSV ----
+function collectFilledRows(){
+  const rows = [];
+  state.sections.forEach(sec => {
+    sec.items.forEach(it => {
+      if(it.umu !== null || it.score !== null || it.photo || it.memo || it.photoData){
+        rows.push({ section: sec.title, ...it });
+      }
+    });
+  });
+  return rows;
+}
+
+function buildSummary(){
+  const m = state.meta;
+  let lines = [`【ストコン販促調査票】`,
+    `調査日：${m.date||"-"}　時間帯：${m.time||"-"}`,
+    `店舗名：${m.store||"-"}　調査者：${m.surveyor||"-"}`, ""];
+  let currentSection = "";
+  collectFilledRows().forEach(it => {
+    if(it.section !== currentSection){ lines.push(`■ ${it.section}`); currentSection = it.section; }
+    let parts = [`　・${it.name}`, `設置:${it.umu ?? "-"}`, `評価:${it.score ?? "-"}`];
+    if(it.photo) parts.push(`写真No:${it.photo}`);
+    if(it.photoData) parts.push(`写真あり`);
+    lines.push(parts.join("  "));
+    if(it.memo) lines.push(`　　メモ：${it.memo}`);
+  });
+  return lines.join("\n");
+}
+
+function csvEscape(s){ return `"${String(s ?? "").replace(/"/g,'""')}"`; }
+
+function buildCsv(){
+  const m = state.meta;
+  const header = ["店舗名","調査日","調査者","時間帯","セクション","アイテム","設置有無","評価","写真No","写真添付","メモ"];
+  const lines = [header.map(csvEscape).join(",")];
+  collectFilledRows().forEach(it => {
+    lines.push([m.store,m.date,m.surveyor,m.time,it.section,it.name,it.umu,it.score,it.photo,it.photoData?"あり":"",it.memo]
+      .map(csvEscape).join(","));
+  });
+  return "\uFEFF" + lines.join("\n");
+}
+
+document.getElementById("btnSummary").onclick = () => {
+  document.getElementById("summaryText").value = buildSummary();
+  document.getElementById("modalStatus").textContent = "";
+  document.getElementById("modalTitle").textContent = "調査結果サマリー";
+  document.getElementById("modalOverlay").classList.add("open");
+};
+document.getElementById("btnCloseModal").onclick = () => document.getElementById("modalOverlay").classList.remove("open");
+document.getElementById("btnCopy").onclick = async () => {
+  const ta = document.getElementById("summaryText"); ta.select();
+  try{ await navigator.clipboard.writeText(ta.value); document.getElementById("modalStatus").textContent = "コピーしました"; }
+  catch(e){ document.getElementById("modalStatus").textContent = "自動コピーできませんでした。テキストを選択して手動でコピーしてください。"; }
+};
+document.getElementById("btnCsv").onclick = () => {
+  try{
+    const csv = buildCsv();
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const store = state.meta.store || "storcon";
+    a.href = url; a.download = `${store}_調査データ.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    document.getElementById("modalStatus").textContent = "CSVをダウンロードしました";
+  }catch(e){ document.getElementById("modalStatus").textContent = "CSV作成に失敗しました"; }
+};
+
+document.getElementById("btnReset").onclick = () => {
+  if(confirm("入力内容をすべてリセットします。よろしいですか？")){
+    state = freshState();
+    ["m_date","m_time","m_store","m_surveyor"].forEach(id => document.getElementById(id).value = "");
+    persist(); render();
+  }
+};
+
+// ---- send to Google Sheets via Apps Script Web App ----
+document.getElementById("btnSend").onclick = async () => {
+  if(!CONFIG.SCRIPT_URL){
+    alert("送信先が未設定です。HTMLファイル内のCONFIG.SCRIPT_URLにApps ScriptのWebアプリURLを設定してください。");
+    return;
+  }
+  const rows = collectFilledRows().filter(it => !it.sent);
+  if(rows.length === 0){ alert("送信する新しいデータがありません。"); return; }
+  const btn = document.getElementById("btnSend");
+  btn.disabled = true; btn.textContent = "送信中…";
+  try{
+    const payload = {
+      meta: state.meta,
+      rows: rows.map(it => ({
+        section: it.section, item: it.name, umu: it.umu, score: it.score,
+        photo: it.photo, memo: it.memo, photoData: it.photoData || ""
+      }))
+    };
+    const res = await fetch(CONFIG.SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    state.sections.forEach(sec => sec.items.forEach(it => {
+      if(it.umu !== null || it.score !== null || it.photo || it.memo || it.photoData) it.sent = true;
+    }));
+    persist(); render();
+    alert(`${rows.length}件のデータをGoogleスプレッドシートへ送信しました。`);
+  }catch(e){
+    alert("送信に失敗しました。通信環境やApps ScriptのURL設定をご確認ください。\n（この端末には入力内容が保存されています）");
+  }finally{
+    btn.disabled = false; btn.textContent = "Sheetsへ送信";
+  }
+};
+
+function init(){
+  state = loadState();
+  document.getElementById("m_date").value = state.meta.date || "";
+  document.getElementById("m_time").value = state.meta.time || "";
+  document.getElementById("m_store").value = state.meta.store || "";
+  document.getElementById("m_surveyor").value = state.meta.surveyor || "";
+  document.getElementById("configWarning").style.display = CONFIG.SCRIPT_URL ? "none" : "block";
+  setSaveState(HAS_LS ? "" : "この端末では自動保存が無効です");
+  render();
+}
+init();
+</script>
+</body>
+</html>
